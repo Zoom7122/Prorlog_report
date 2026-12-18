@@ -1,0 +1,56 @@
+Class: SoftwareComponent
+
+Class: Microservice
+    SubClassOf: SoftwareComponent
+
+Class: Database
+    SubClassOf: SoftwareComponent
+
+ObjectProperty: dependsOn
+    Characteristics: Transitive
+
+Individual: Gateway
+    Types: Microservice
+    Facts: dependsOn CatalogService
+
+Individual: CatalogService
+    Types: Microservice
+    Facts: dependsOn PostgreSQL
+
+Individual: PostgreSQL
+    Types: Database
+
+Аналог на prolog:
+% Определение классов
+class(software_component).
+class(microservice).
+class(database).
+
+% Иерархия классов
+subclass(microservice, software_component).
+subclass(database, software_component).
+
+% Экземпляры классов
+instance(gateway, microservice).
+instance(catalog_service, microservice).
+instance(postgresql, database).
+
+% Прямые зависимости
+direct_dependency(gateway, catalog_service).
+direct_dependency(catalog_service, postgresql).
+
+% Определение принадлежности к классу
+is_a(X, C) :-
+    instance(X, C).
+
+is_a(X, C) :-
+    subclass(S, C),
+    is_a(X, S).
+
+% Прямые и транзитивные зависимости
+depends_on(X, Y) :-
+    direct_dependency(X, Y).
+
+depends_on(X, Y) :-
+    direct_dependency(X, Z),
+    depends_on(Z, Y).
